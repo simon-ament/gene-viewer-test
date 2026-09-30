@@ -4,4 +4,6 @@ __pycache__/
 output/
 template/
 gosling/
-DATA/
+DATA/*
+!DATA/sources.txt
+!DATA/probes.py
