@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <title>GRCh38 human genome with Gosling</title>
+  <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18",
+          "react-dom": "https://esm.sh/react-dom@18",
+          "pixi": "https://esm.sh/pixi.js@6",
+          "higlass": "https://esm.sh/higlass@1.13.3?external=react,react-dom,pixi",
+          "gosling.js": "https://esm.sh/gosling.js@0.11.0?external=react,react-dom,pixi,higlass"
+        }
+      }
+    </script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f6f7fb;
+    }
+
+    #gosling-container {
+      width: min(1400px, calc(100vw - 40px));
+      margin: 20px auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="gosling-container"></div>
+  <script type="module">
+    import { embed } from 'gosling.js';
+
+    const probeUrl = '../DATA/probes/human3.csv';
+
+    embed(document.getElementById('gosling-container'), {
+      title: 'Human genome (GRCh38)',
+      subtitle: 'Sequence, gene annotations and local probe set',
+      assembly: 'hg38',
+      layout: 'linear',
+      arrangement: 'vertical',
+      views: [
+        {
+          layout: "linear",
+          linkingId: 'human-grch38-sync',
+          alignment: "overlay",
+          data: {
+            url: "https://server.gosling-lang.org/api/v1/tileset_info/?d=sequence-multivec",
+            type: "multivec",
+            row: "base",
+            column: "position",
+            value: "count",
+            categories: ["A", "T", "G", "C"],
+            start: "start",
+            end: "end"
+          },
+          tracks: [
+            {
+              mark: "bar",
+              y: { "field": "count", "type": "quantitative", "axis": "none" }
+            },
+            {
+              dataTransform: [
+                { type: "filter", field: "count", oneOf: [0], not: true }
+              ],
+              mark: "text",
+              x: { "field": "start", "type": "genomic" },
+              xe: { "field": "end", "type": "genomic" },
+              size: { "value": 24 },
+              color: { "value": "white" },
+              visibility: [
+                {
+                  operation: "less-than",
+                  measure: "width",
+                  threshold: "|xe-x|",
+                  transitionPadding: 30,
+                  target: "mark"
+                },
+                {
+                  operation: "LT",
+                  measure: "zoomLevel",
+                  threshold: 40,
+                  target: "track"
+                }
+              ]
+            }
+          ],
+          x: { "field": "position", "type": "genomic" },
+          color: {
+            field: "base",
+            type: "nominal",
+            domain: ["A", "T", "G", "C"],
+            legend: true
+          },
+          text: { "field": "base", "type": "nominal" },
+          style: { "textFontWeight": "bold" },
+          width: 1200,
+          height: 90
+        },
+        {
+          linkingId: 'human-grch38-sync',
+          tracks: [
+            {
+              title: 'Genes',
+              data: {
+                url: 'https://server.gosling-lang.org/api/v1/tileset_info/?d=gene-annotation',
+                type: 'beddb',
+                genomicFields: [
+                  { index: 1, name: 'start' },
+                  { index: 2, name: 'end' }
+                ],
+                valueFields: [
+                  { index: 0, name: 'chrom', type: 'nominal' },
+                  { index: 3, name: 'name', type: 'nominal' },
+                  { index: 5, name: 'strand', type: 'nominal' }
+                ],
+                exonIntervalFields: [
+                  { index: 12, name: 'start' },
+                  { index: 13, name: 'end' }
+                ]
+              },
+              dataTransform: [
+                { type: 'filter', field: 'type', oneOf: ['gene'] },
+              ],
+              mark: 'rule',
+              x: { field: 'start', type: 'genomic' },
+              xe: { field: 'end', type: 'genomic' },
+              color: { value: '#4c6ef5' },
+              strokeWidth: { value: 2 },
+              opacity: { value: 0.9 },
+              width: 1200,
+              height: 35
+            },
+            {
+              title: 'Exons',
+              data: {
+                url: 'https://server.gosling-lang.org/api/v1/tileset_info/?d=gene-annotation',
+                type: 'beddb',
+                genomicFields: [
+                  { index: 1, name: 'start' },
+                  { index: 2, name: 'end' }
+                ],
+                valueFields: [
+                  { index: 0, name: 'chrom', type: 'nominal' },
+                  { index: 3, name: 'name', type: 'nominal' },
+                  { index: 5, name: 'strand', type: 'nominal' }
+                ],
+                exonIntervalFields: [
+                  { index: 12, name: 'start' },
+                  { index: 13, name: 'end' }
+                ]
+              },
+              dataTransform: [
+                { type: 'filter', field: 'type', oneOf: ['exon'] },
+              ],
+              mark: 'rect',
+              x: { field: 'start', type: 'genomic' },
+              xe: { field: 'end', type: 'genomic' },
+              color: { value: '#d946ef' },
+              stroke: { value: '#6f1d8f' },
+              strokeWidth: { value: 0.5 },
+              size: { value: 20 },
+              width: 1200,
+              height: 35
+            },
+            {
+              title: 'Introns',
+              data: {
+                url: 'https://server.gosling-lang.org/api/v1/tileset_info/?d=gene-annotation',
+                type: 'beddb',
+                genomicFields: [
+                  { index: 1, name: 'start' },
+                  { index: 2, name: 'end' }
+                ],
+                valueFields: [
+                  { index: 0, name: 'chrom', type: 'nominal' },
+                  { index: 3, name: 'name', type: 'nominal' },
+                  { index: 5, name: 'strand', type: 'nominal' }
+                ],
+                exonIntervalFields: [
+                  { index: 12, name: 'start' },
+                  { index: 13, name: 'end' }
+                ]
+              },
+              dataTransform: [
+                { type: 'filter', field: 'type', oneOf: ['intron'] },
+              ],
+              mark: 'rect',
+              x: { field: 'start', type: 'genomic' },
+              xe: { field: 'end', type: 'genomic' },
+              color: { value: '#9ad0ec' },
+              stroke: { value: '#5d7c8f' },
+              strokeWidth: { value: 0.3 },
+              size: { value: 14 },
+              width: 1200,
+              height: 35
+            },
+            {
+              title: 'Gene labels',
+              data: {
+                url: 'https://server.gosling-lang.org/api/v1/tileset_info/?d=gene-annotation',
+                type: 'beddb',
+                genomicFields: [
+                  { index: 1, name: 'start' },
+                  { index: 2, name: 'end' }
+                ],
+                valueFields: [
+                  { index: 0, name: 'chrom', type: 'nominal' },
+                  { index: 3, name: 'name', type: 'nominal' },
+                  { index: 5, name: 'strand', type: 'nominal' }
+                ],
+                exonIntervalFields: [
+                  { index: 12, name: 'start' },
+                  { index: 13, name: 'end' }
+                ]
+              },
+              dataTransform: [
+                { type: 'filter', field: 'type', oneOf: ['gene'] },
+              ],
+              mark: 'text',
+              x: { field: 'start', type: 'genomic' },
+              xe: { field: 'end', type: 'genomic' },
+              text: { field: 'name', type: 'nominal' },
+              color: { value: '#1f2937' },
+              style: { dy: -10 },
+              width: 1200,
+              height: 30
+            }
+          ]
+        },
+        {
+          linkingId: 'human-grch38-sync',
+          tracks: [
+            {
+              title: 'Custom probes',
+              data: {
+                url: probeUrl,
+                type: 'csv',
+                separator: ',',
+                chromosomeField: 'chrom',
+                genomicFields: ['start', 'end']
+              },
+              mark: 'rect',
+              x: { field: 'start', type: 'genomic' },
+              xe: { field: 'end', type: 'genomic' },
+              color: { field: 'id', type: 'nominal' },
+              stroke: { value: '#3d3d3d' },
+              strokeWidth: { value: 0.8 },
+              size: { value: 14 },
+              width: 1200,
+              height: 60
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+
+</html>

@@ -3,7 +3,7 @@ __pycache__/
 .vscode/
 output/
 template/
-gosling/
+reference/
 DATA/*
 !DATA/sources.txt
 !DATA/probes.py
